@@ -94,7 +94,7 @@ interrupted run can be resumed.
 | Detection rate and latency | `detection_rate.py` |
 | Latency with the counter reset | `extra_checks.py` |
 | Sensitivity variants (non-overlapping windows, tail reserve, mean pooling) | stage `sensitivity` |
-| Feature-level check (92 predictions, 23 placements) | `pq_invariance_check.py` |
+| Feature-level check (92 predictions, 23 noise cases) | `pq_invariance_check.py` |
 | Pipeline noise effects, one-factor grid, capping effects | stages `noise`, `noisegrid` |
 | Readout diagnostic | stage `readout` |
 | Negative controls, Fig. 3 | stage `negctrl`, then `negctrl_summary.py` |
@@ -102,7 +102,7 @@ interrupted run can be resumed.
 | Table III, shot-effect rows and slopes | stage `shots`, then `shots_scaling.py` |
 | Table III, gap and flip rows; limitation 7 | `shots_scaling_b.py` |
 | Timing | `bench_inference.py` |
-| Fig. 4, legacy-map values, aliasing shares | stage `sensitivity`, then `bandwidth_figure.py` |
+| Fig. 4, tanh-map values, aliasing shares | stage `sensitivity`, then `bandwidth_figure.py` |
 | Out-of-range shares | `test_copula.py --real` |
 | Onboarding mode, two and five minutes (limitation 5) | stage `modep` |
 | All reported values in one table | `paper_numbers.py` |
@@ -133,10 +133,10 @@ The analysis plan was finalised before the first run. Changes made afterwards:
   |theta| > pi/2. Descriptive only.
 - `pq_invariance_check.py`: a plotting error was fixed after all cases had been computed; cases, levels,
   seeds and thresholds are unchanged.
-- Comments in the scripts were edited for publication and one descriptive column was renamed; no
+- Comments in the scripts were edited for publication and one descriptive labels were renamed; no
   computation changed.
 
 ## Seeds
 
 Main runs: 42, 7, 123, 2, 11 (metrics averaged over seeds within subject). One-factor grid, shots,
-negative controls and device noise: 42. Legacy-map sweep (Fig. 4): 42, 7, 123.
+negative controls and device noise: 42. Tanh-map sweep (Fig. 4): 42, 7, 123.

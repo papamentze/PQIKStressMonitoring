@@ -1,11 +1,11 @@
 #!/usr/bin/env python
-"""bandwidth_figure.py - legacy pi*tanh(gamma*g) angle map vs the copula map (Fig. 4 of the paper). Descriptive.
+"""bandwidth_figure.py - tanh pi*tanh(gamma*g) angle map vs the copula map (Fig. 4 of the paper). Descriptive.
 
-Reads Output/gamma{g}_wesad_{cell}_s{seed}/perfold.csv (legacy map) and, for the same seeds,
+Reads Output/gamma{g}_wesad_{cell}_s{seed}/perfold.csv (tanh map) and, for the same seeds,
 Output/ms_wesad_{cell}_s{seed}/perfold.csv (copula map, main runs). Per arm: per-subject AUROC averaged over
 seeds, then the mean over subjects with a t-based 95% CI.
 From the fold encoders (pipeline code) it also computes the share of test windows with at least one qubit
-past the half-period of the legacy map, |pi*tanh(gamma*g)| > pi/2, i.e. |g| > atanh(1/2)/gamma,
+past the half-period of the tanh map, |pi*tanh(gamma*g)| > pi/2, i.e. |g| > atanh(1/2)/gamma,
 separately for baseline and stress windows. The copula map (|theta| <= pi/4) never aliases.
 Writes Output/bandwidth/{bandwidth_auroc.csv, alias_share.csv, bandwidth_figure.png/.pdf}. About a minute.
 """
@@ -93,7 +93,7 @@ def main():
         checks.append(f"  {cell} gamma={g:g}: seeds {sorted(s for s, _ in lst)}, gamma_sel in runs {gsel}")
         for arm in ARMS:
             mu, lo, hi, n = mean_ci(sm[sm.arm == arm]["auroc"])
-            rows.append(dict(cell=cell, map="legacy tanh", gamma=g, arm=arm, n_seeds=len(lst), n=n,
+            rows.append(dict(cell=cell, map="tanh", gamma=g, arm=arm, n_seeds=len(lst), n=n,
                              auroc=mu, lo=lo, hi=hi))
     seeds_by_cell = {}
     for cell in cells:
@@ -116,7 +116,7 @@ def main():
     alias_sum.to_csv(os.path.join(OUT, "alias_share.csv"), index=False)
 
     pd.set_option("display.width", 200)
-    print("Legacy runs found (gamma_sel should equal gamma if bandwidth selection was off):")
+    print("Runs found (gamma_sel should equal gamma if bandwidth selection was off):")
     print("\n".join(checks))
     for cell in cells:
         r = res[res.cell == cell].copy()
@@ -126,7 +126,7 @@ def main():
         print(f"\nWESAD {cell.upper()}: AUROC, subject mean over seeds {seeds_by_cell[cell]}")
         print(tab.rename(index=ARMS).round(3).to_string())
         a = alias_sum[alias_sum.cell == cell].pivot_table(index="state", columns="gamma", values="share")
-        print(f"share of test windows with a qubit past |theta| = pi/2 (legacy map):")
+        print(f"share of test windows with a qubit past |theta| = pi/2 (tanh map):")
         print(a.round(3).to_string())
 
     plt.rcParams.update({"font.size": 8})
@@ -134,12 +134,12 @@ def main():
                              gridspec_kw={"height_ratios": [2.2, 1]})
     for j, cell in enumerate(cells):
         ax = axes[0, j]
-        leg = res[(res.cell == cell) & (res["map"] == "legacy tanh")]
+        leg = res[(res.cell == cell) & (res["map"] == "tanh")]
         cop = res[(res.cell == cell) & (res["map"] == "copula")]
         for arm, lab in ARMS.items():
             r = leg[leg.arm == arm].sort_values("gamma")
             ax.errorbar(r.gamma, r.auroc, yerr=[r.auroc - r.lo, r.hi - r.auroc], marker="o", ms=4, capsize=2,
-                        color=COLORS[arm], label=f"{lab}, legacy map")
+                        color=COLORS[arm], label=f"{lab}, tanh map")
             c = cop[cop.arm == arm]
             if len(c):
                 ax.axhline(float(c.auroc.iloc[0]), color=COLORS[arm], ls=":", lw=1,
@@ -157,7 +157,7 @@ def main():
         ax2.set_xscale("log")
         ax2.set_xticks(gammas)
         ax2.set_xticklabels([f"{g:g}" for g in gammas])
-        ax2.set_xlabel("legacy bandwidth γ")
+        ax2.set_xlabel("tanh bandwidth γ")
         ax2.set_ylabel("share past π/2")
         ax2.set_title(f"({'cd'[j]}) test windows with a qubit past |θ| = π/2", loc="left")
     h0, l0 = axes[0, 0].get_legend_handles_labels()
