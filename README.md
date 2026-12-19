@@ -133,7 +133,7 @@ The analysis plan was finalised before the first run. Changes made afterwards:
   |theta| > pi/2. Descriptive only.
 - `pq_invariance_check.py`: a plotting error was fixed after all cases had been computed; cases, levels,
   seeds and thresholds are unchanged.
-- Comments in the scripts were edited for publication and one descriptive labels were renamed; no
+- Comments in the scripts were edited for publication and descriptive labels were renamed; no
   computation changed.
 
 ## Seeds
